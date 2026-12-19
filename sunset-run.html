@@ -137,12 +137,6 @@ loadJsPdf();
         <label class="f">Seu e-mail ou WhatsApp<input id="preenchido_contato" type="text" name="preenchido_contato"></label>
       </div>
     </div>
-    <p class="hint" style="margin-top:14px">Recebeu uma ficha para assinar? <button type="button" class="link" id="importOpen">Abrir ficha recebida</button></p>
-    <div id="importBox" hidden>
-      <label class="f">Cole aqui o link ou o código que você recebeu<textarea id="importCode" placeholder="Cole o link ou o código"></textarea></label>
-      <button type="button" class="secondary" id="importBtn" style="width:100%;margin-top:10px">Abrir ficha</button>
-      <div class="err" id="importErr">Não foi possível ler esse código. Confira se copiou a mensagem inteira.</div>
-    </div>
   </section>
 
   <section>
@@ -278,7 +272,7 @@ loadJsPdf();
     <p class="hint">Com a ficha preenchida e assinada, a Morro das Pedras Eventos prepara o contrato de patrocínio com estes dados.</p>
   </section>
   </form>
-  <footer>Morro das Pedras Eventos · CNPJ 57.441.540/0001-28 · WhatsApp (19) 99216-4607<br>Comunidade Católica Pantokrator</footer>
+  <footer>Morro das Pedras Eventos · CNPJ 57.441.540/0001-28 · WhatsApp (19) 99216-4607<br>Ville de Provence</footer>
 </div>
 <script>
 window.addEventListener('error', ev => { try { const m = document.getElementById('msg'); if (m){ m.textContent = 'Erro na página: ' + (ev.message || ev.error) + ' (linha ' + ev.lineno + ')'; m.style.display = 'block'; m.style.background = '#fdecea'; m.style.color = '#8a1c12'; } } catch (e) {} });
@@ -744,8 +738,6 @@ function loadReceived(raw){
   return true;
 }
 el('goSign').addEventListener('click', () => { el('local').scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => el('local').focus(), 500); });
-el('importOpen').addEventListener('click', () => { el('importBox').hidden = !el('importBox').hidden; });
-el('importBtn').addEventListener('click', () => { const ok = loadReceived(el('importCode').value); el('importErr').style.display = ok ? 'none' : 'block'; });
 try { if (location.hash.indexOf('#ficha=') === 0) loadReceived(location.hash); } catch (e) {}
 applyMode();
 })();
