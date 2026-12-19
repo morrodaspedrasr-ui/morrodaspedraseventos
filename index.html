@@ -16,6 +16,8 @@
   .logos img{height:52px;width:auto}
   .kicker{font-size:12px;letter-spacing:.06em;color:var(--gray);text-transform:uppercase}
   h1{font-size:24px;margin:4px 0 10px;line-height:1.15}
+  .org{margin-top:10px;font-size:13px;color:var(--gray);line-height:1.5}
+  .org a{color:var(--blue)}
   .event{display:inline-block;background:var(--fill);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}
   section{background:#fff;border-radius:14px;padding:18px;margin-top:14px;border:1px solid #e3e7ef}
   h2{font-size:17px;margin:0 0 4px;padding-bottom:8px;border-bottom:2px solid var(--navy)}
@@ -70,6 +72,7 @@
   .ok-title{font-weight:800;font-size:17px;color:#145c33;margin-bottom:6px}
   .code{font:700 22px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;margin:4px 0}
   #result .primary{width:100%;margin-top:10px}
+  .primary.wa{background:#1f8a4c}
   .banner{margin-top:14px;padding:16px;border-radius:12px;background:#e9f6ee;border:1px solid #bfe3cc}
   #signerBanner{margin-top:14px}
   [hidden]{display:none!important}
@@ -110,6 +113,7 @@ loadJsPdf();
     <div class="kicker">Ficha de cadastro</div>
     <h1>Patrocínio e Apoio da Corrida</h1>
     <div class="event">1ª CORRIDA COMUNIDADE PTK E SÍTIO SÃO JOSÉ</div>
+    <div class="org">Organização: <b>Morro das Pedras Eventos</b> · CNPJ 57.441.540/0001-28 · WhatsApp <a href="https://wa.me/5519992164607">(19) 99216-4607</a></div>
   </header>
 
   <form id="form" novalidate>
@@ -264,15 +268,16 @@ loadJsPdf();
       <div>Código de autenticação:</div>
       <div class="code" id="authCode"></div>
       <div class="hint" id="authWhen"></div>
-      <button type="button" class="primary" id="dlBtn">Baixar PDF novamente</button>
-      <p class="hint">Envie o PDF para a organização do evento. O código acima também está impresso no PDF. Se o download não começar, abra este formulário no Safari ou no Chrome.</p>
+      <button type="button" class="primary wa" id="waPdfBtn">Enviar PDF pelo WhatsApp</button>
+      <button type="button" class="secondary" id="dlBtn" style="width:100%;margin-top:10px">Baixar PDF novamente</button>
+      <p class="hint" id="waHint">Envie o PDF para a Morro das Pedras Eventos pelo WhatsApp (19) 99216-4607. No celular, o botão verde abre o compartilhamento com o PDF anexado: escolha o WhatsApp e a conversa da organização.</p>
     </div>
     </div>
     <div id="msg"></div>
     <p class="hint">Com a ficha preenchida e assinada, a Morro das Pedras Eventos prepara o contrato de patrocínio com estes dados.</p>
   </section>
   </form>
-  <footer>Morro das Pedras Eventos · Comunidade Católica Pantokrator</footer>
+  <footer>Morro das Pedras Eventos · CNPJ 57.441.540/0001-28 · WhatsApp (19) 99216-4607<br>Comunidade Católica Pantokrator</footer>
 </div>
 <script>
 window.addEventListener('error', ev => { try { const m = document.getElementById('msg'); if (m){ m.textContent = 'Erro na página: ' + (ev.message || ev.error) + ' (linha ' + ev.lineno + ')'; m.style.display = 'block'; m.style.background = '#fdecea'; m.style.color = '#8a1c12'; } } catch (e) {} });
@@ -452,6 +457,7 @@ function buildPdf(d, sigUrl, when, code, hash, meta){
   doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(...NAVY); doc.text('PATROCÍNIO E APOIO DA CORRIDA', M, 60);
   doc.setFontSize(7.5); doc.setFillColor(...FILL); doc.setDrawColor(...BORDER); doc.rect(M, 74, 270, 16, 'FD');
   doc.text('1ª CORRIDA COMUNIDADE PTK E SÍTIO SÃO JOSÉ', M + 6, 85);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(...GRAY); doc.text('Organização: Morro das Pedras Eventos · CNPJ 57.441.540/0001-28 · WhatsApp (19) 99216-4607', W - M, 96, {align: 'right'});
   doc.setDrawColor(...NAVY); doc.setLineWidth(1.4); doc.line(M, 100, W - M, 100);
   let y = 100;
   const ensure = h => { if (y + h > 805){ doc.addPage(); y = 40; } };
@@ -534,7 +540,7 @@ function buildPdf(d, sigUrl, when, code, hash, meta){
   doc.addImage(sigUrl, 'PNG', M, y, sw, sh);
   doc.setDrawColor(...GRAY); doc.setLineWidth(0.7); doc.line(M, y + sh + 2, M + 245, y + sh + 2); doc.line(M + 280, y + sh + 2, W - M, y + sh + 2);
   doc.setFontSize(7.5); doc.setTextColor(...GRAY);
-  doc.text('Assinatura do patrocinador / apoiador', M, y + sh + 12); doc.text('Assinatura da organização (Morro das Pedras Eventos)', M + 280, y + sh + 12);
+  doc.text('Assinatura do patrocinador / apoiador', M, y + sh + 12); doc.text('Assinatura da organização (Morro das Pedras Eventos)', M + 280, y + sh + 12); doc.setFontSize(6.5); doc.text('CNPJ 57.441.540/0001-28', M + 280, y + sh + 21); doc.setFontSize(7.5);
   y += sh + 28;
   doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); doc.setTextColor(...GRAY); doc.text('Com a ficha preenchida e assinada, a Morro das Pedras Eventos prepara o contrato de patrocínio com estes dados.', M, y); y += 10;
   // autenticação
@@ -546,6 +552,9 @@ function buildPdf(d, sigUrl, when, code, hash, meta){
   doc.text('Assinado eletronicamente por ' + d.responsavel + ' (CPF ' + d.cpf_resp + ') em ' + when + ' (horário de Brasília).', M + 190, y + 13, {maxWidth: CW - 198});
   if (meta) doc.text('Preenchido por ' + meta.by + (meta.contact ? ', contato ' + meta.contact : '') + ' em ' + meta.when + '. Código da ficha preenchida: ' + meta.fillCode + '.', M + 190, y + 33, {maxWidth: CW - 198});
   doc.setFontSize(6); doc.setTextColor(...GRAY); doc.text('SHA-256: ' + hash, M + 8, y + boxH - 7);
+  const np = doc.getNumberOfPages();
+  for (let i = 1; i <= np; i++){ doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(...GRAY);
+    doc.text('Morro das Pedras Eventos · CNPJ 57.441.540/0001-28 · WhatsApp (19) 99216-4607', M, 828); doc.text('Página ' + i + ' de ' + np, W - M, 828, {align: 'right'}); }
   doc.setProperties({title: 'Ficha de Patrocínio e Apoio - ' + d.nome, subject: 'Código de autenticação ' + code, author: d.responsavel, keywords: 'sha256:' + hash});
   return doc;
 }
@@ -591,6 +600,26 @@ document.getElementById('pdfBtn').addEventListener('click', () => {
   } catch (e) { show('Não foi possível gerar o PDF: ' + (e && e.message || e)); }
 });
 document.getElementById('dlBtn').addEventListener('click', savePdf);
+const ORG_WA = '5519992164607';
+document.getElementById('waPdfBtn').addEventListener('click', () => {
+  if (!lastPdf) return;
+  const d = collect(), code = document.getElementById('authCode').textContent;
+  const txt = `Olá, Morro das Pedras Eventos! Segue a ficha de patrocínio/apoio da 1ª Corrida Comunidade PTK e Sítio São José, assinada por ${d.responsavel} (${d.fantasia || d.nome}). Código de autenticação: ${code}.`;
+  const blob = lastPdf.output('blob');
+  let file = null; try { file = new File([blob], lastName, {type: 'application/pdf'}); } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({files: [file]})){
+    navigator.share({files: [file], text: txt, title: lastName}).catch(e => { if (!e || e.name !== 'AbortError') fallbackWa(blob, txt); });
+    return;
+  }
+  fallbackWa(blob, txt);
+});
+function fallbackWa(blob, txt){
+  // sem compartilhamento de arquivos: baixa o PDF e abre a conversa da organização para anexar
+  if (DL) DL.save({filename: lastName, data: blob}).catch(() => {}); else openBlob(blob);
+  const a = document.createElement('a'); a.href = 'https://wa.me/' + ORG_WA + '?text=' + encodeURIComponent(txt + ' (PDF em anexo)'); a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  show('O PDF foi baixado e a conversa com a organização foi aberta no WhatsApp. Anexe o PDF (clipe ou "+" → Documento) e envie.');
+}
 
 // ---------- CEP -> endereço ----------
 const cepIn = document.getElementById('cep'), cepMsg = document.getElementById('cepMsg');
